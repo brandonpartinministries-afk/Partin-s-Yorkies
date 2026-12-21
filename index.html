@@ -112,6 +112,10 @@ textarea{min-height:84px;resize:vertical}
 .vax td small{display:block;color:var(--muted);font-size:13px}
 @media(max-width:640px){.vax,.vax tbody,.vax tr,.vax td{display:block}.vax thead{display:none}.vax tr{padding:10px 0;border-top:1px solid var(--line)}.vax td{border:0;padding:3px 0}}
 .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;position:sticky;bottom:0;background:var(--bg);padding:14px 0;border-top:1px solid var(--line);margin-top:10px;padding-bottom:max(14px,env(safe-area-inset-bottom,0px))}
+.backup{margin:26px 0 30px;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:12px 16px}
+.backup summary{cursor:pointer;font-weight:600}
+.backup .note{margin:10px 0}
+.actions2{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
 .banner{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:10px 14px;margin-top:12px;font-size:15px}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;z-index:20}
 @media(prefers-reduced-motion:no-preference){.pup,.row,.btn{transition:border-color .15s}}
@@ -126,6 +130,13 @@ textarea{min-height:84px;resize:vertical}
   </header>
   <div id="banner"></div>
   <main id="app" aria-live="polite"></main>
+  <details class="backup" id="backup"><summary>Backup and export</summary>
+    <p class="note">Your entries are saved on this device only. Make a backup file now and then, and keep it somewhere safe such as Files, iCloud or email.</p>
+    <div class="actions2"><button class="btn primary" data-act="exp-json">Save backup of everything</button><button class="btn" data-act="imp">Restore from backup</button></div>
+    <div class="actions2"><button class="btn" data-act="exp-pup">Puppies spreadsheet (CSV)</button><button class="btn" data-act="exp-app">Applications spreadsheet (CSV)</button></div>
+    <p class="note" id="lastbk"></p>
+    <input type="file" id="impfile" accept=".json,application/json" hidden>
+  </details>
 </div>
 <div id="toast" hidden></div>
 
@@ -345,6 +356,45 @@ async function dl(canvas,name){
 const cuse=n=>{try{return window.claude?Promise.resolve(window.claude.use(n)).catch(()=>null):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
 const slug=s=>(s||'puppy').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')||'puppy';
 
+/* ---------- backup, restore and export ---------- */
+const LBK='partinsYorkies.lastBackup';
+function showLastBk(){const e=$('#lastbk');if(!e)return;let t='';try{t=localStorage.getItem(LBK)||''}catch(x){}e.textContent=t?'Last backup saved: '+t:'No backup saved yet.'}
+async function saveBlob(blob,name,type){
+  const dls=await cuse('downloads');
+  if(dls){try{await dls.save({filename:name,data:blob});toast('Saved '+name);return true}catch(e){if(e&&e.code==='declined')return false}}
+  try{const f=new File([blob],name,{type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return true}}catch(e){if(e&&e.name==='AbortError')return false}
+  try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Saved '+name);return true}catch(e){toast('Could not save the file.');return false}
+}
+const clean=l=>l.map(x=>{const o={...x};return o});
+async function expJson(){
+  const data={app:"Partin's Yorkies",version:1,exported:new Date().toISOString(),puppies:clean(S.puppies),applications:clean(S.apps)};
+  const ok=await saveBlob(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),'Partins-Yorkies-backup-'+today()+'.json','application/json');
+  if(ok){try{localStorage.setItem(LBK,today()+' ('+S.puppies.length+' puppies, '+S.apps.length+' applications)')}catch(e){}showLastBk()}
+}
+function flat(o,pre,out){for(const k in o){const v=o[k],key=pre?pre+'.'+k:k;if(v&&typeof v==='object')flat(v,key,out);else out[key]=v}return out}
+function toCSV(list){
+  const rows=list.map(x=>flat(x,'',{}));const cols=[];rows.forEach(r=>Object.keys(r).forEach(k=>{if(k!=='id'&&!cols.includes(k))cols.push(k)}));
+  const q=v=>{v=v==null?'':String(v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  return '\ufeff'+[cols.map(q).join(',')].concat(rows.map(r=>cols.map(c=>q(r[c])).join(','))).join('\r\n');
+}
+async function expCSV(k){
+  const list=k==='puppies'?S.puppies:S.apps;if(!list.length){toast('Nothing to export yet.');return}
+  await saveBlob(new Blob([toCSV(list)],{type:'text/csv'}),(k==='puppies'?'Puppies-':'Applications-')+today()+'.csv','text/csv');
+}
+async function impJson(file){
+  let d;try{d=JSON.parse(await file.text())}catch(e){toast('That file is not a valid backup.');return}
+  if(!d||d.app!=="Partin's Yorkies"||!Array.isArray(d.puppies)||!Array.isArray(d.applications)){toast('That file is not a Partin’s Yorkies backup.');return}
+  if(!confirm('Restore '+d.puppies.length+' puppies and '+d.applications.length+' applications from this backup? Entries with the same ID will be replaced; everything else is kept.'))return;
+  try{
+    for(const p of d.puppies){const id=p.id;const x={...p};delete x.id;await saveDoc('puppies',id,x)}
+    for(const a of d.applications){const id=a.id;const x={...a};delete x.id;await saveDoc('applications',id,x)}
+    toast('Backup restored');
+  }catch(e){toast('Could not restore the backup.')}
+}
+document.addEventListener('DOMContentLoaded',()=>{});
+const impEl=$('#impfile');if(impEl)impEl.addEventListener('change',async()=>{const f=impEl.files[0];impEl.value='';if(f)await impJson(f)});
+showLastBk();
+
 /* ---------- events ---------- */
 function prefillAdopt(){const d=S.draft,a=S.apps.find(x=>x.puppyId===d.id&&x.status!=='Declined');if(!a)return;
   if(!d.adoptFamily)d.adoptFamily=a.last||'';if(!d.adoptCity)d.adoptCity=[a.city,a.state].filter(Boolean).join(', ');if(!d.adoptDate)d.adoptDate=a.pickup||''}
@@ -358,6 +408,7 @@ document.addEventListener('click',async e=>{
   if(t.dataset.pup){const p=getP(t.dataset.pup);S.draft=merge(newPuppy(),p);S.draft.id=p.id;S.tab='details';return go('puppy')}
   if(t.dataset.app){const a=S.apps.find(x=>x.id===t.dataset.app);S.draft=merge(newApp(),a);S.draft.id=a.id;return go('app')}
   const a=t.dataset.act;if(!a)return;
+  if(a==='exp-json')return expJson();if(a==='exp-pup')return expCSV('puppies');if(a==='exp-app')return expCSV('apps');if(a==='imp'){const i=$('#impfile');if(i)i.click();return}
   if(a==='newpup'){S.draft=newPuppy();S.tab='details';go('puppy')}
   else if(a==='newapp'){S.draft=newApp();go('app')}
   else if(a==='back')go(S.route.name==='puppy'?'puppies':'applications');
