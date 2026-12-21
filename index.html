@@ -152,7 +152,11 @@ const pcls=s=>({Available:'good',Reserved:'warn',Placed:'',Keeping:'',New:'warn'
 
 /* ---------- data layer ---------- */
 const S={doc:'birth',puppies:[],apps:[],route:{name:'puppies'},pf:'All',af:'All',loaded:{puppies:false,apps:false},db:null,draft:null,tab:'details',confirm:false};
-const mem={puppies:{},apps:{}};
+const LSK='partinsYorkies.v1';
+let mem={puppies:{},apps:{}},lsOK=true;
+try{const r=JSON.parse(localStorage.getItem(LSK)||'null');if(r&&r.puppies&&r.apps)mem=r}catch(e){lsOK=false}
+function persist(){try{localStorage.setItem(LSK,JSON.stringify(mem))}catch(e){lsOK=false;banner('This browser would not save your entries. Turn off Private Browsing and try again.')}}
+const memList=kk=>Object.entries(mem[kk]).map(([i,d])=>({...d,id:i}));
 const col=n=>n==='puppies'?'puppies':'applications';
 function setList(k,docs){S[k==='puppies'?'puppies':'apps']=docs;S.loaded[k]=true;render()}
 function listen(k){
@@ -161,12 +165,12 @@ function listen(k){
     e=>{S.loaded[k]=true;banner('Could not load saved data ('+(e&&e.code||'error')+'). Changes may not be saved.');render()});
 }
 async function saveDoc(k,id,data){
-  if(!S.db){const kk=k==='puppies'?'puppies':'apps';id=id||('m'+Date.now());mem[kk][id]={...data};setList(kk,Object.entries(mem[kk]).map(([i,d])=>({...d,id:i})));return id}
+  if(!S.db){const kk=k==='puppies'?'puppies':'apps';id=id||('m'+Date.now()+Math.random().toString(36).slice(2,6));mem[kk][id]={...data};persist();setList(kk,memList(kk));return id}
   const c=S.db.collection(col(k));const ref=id?c.doc(id):c.doc();
   await ref.set(data);return ref.id;
 }
 async function delDoc(k,id){
-  if(!S.db){const kk=k==='puppies'?'puppies':'apps';delete mem[kk][id];setList(kk,Object.entries(mem[kk]).map(([i,d])=>({...d,id:i})));return}
+  if(!S.db){const kk=k==='puppies'?'puppies':'apps';delete mem[kk][id];persist();setList(kk,memList(kk));return}
   await S.db.collection(col(k)).doc(id).delete();
 }
 function banner(t){$('#banner').innerHTML=t?`<div class="banner">${esc(t)}</div>`:''}
@@ -379,7 +383,7 @@ window.addEventListener('hashchange',()=>{const n=location.hash.slice(1);if(n===
 render();
 (async()=>{
   const db=await cuse('db');
-  if(!db){S.loaded.puppies=S.loaded.apps=true;banner('Saving is not available in this view. Entries last only until you close the page.');render();return}
+  if(!db){S.puppies=memList('puppies');S.apps=memList('apps');S.loaded.puppies=S.loaded.apps=true;if(!lsOK)banner('This browser would not save your entries. Turn off Private Browsing and try again.');render();return}
   S.db=db;listen('puppies');listen('apps');
   setTimeout(()=>{if(!S.loaded.puppies||!S.loaded.apps){S.loaded.puppies=S.loaded.apps=true;banner('Loading is taking longer than expected.');render()}},10000);
 })();
