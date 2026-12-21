@@ -220,7 +220,7 @@ function appsView(){
   const A=S.apps;
   const list=A.filter(a=>S.af==='All'||a.status===S.af).sort((x,y)=>(y.date||'').localeCompare(x.date||''));
   return `<div class="summary"><span><b>${A.length}</b> application${A.length===1?'':'s'}</span><span><b>${A.filter(a=>a.status==='Deposit received').length}</b> awaiting pickup</span><span><b>${money(A.filter(a=>['Deposit received','Picked up'].includes(a.status)).reduce((s,a)=>s+num(a.deposit),0))}</b> in deposits</span></div>
-  <div class="bar"><div class="chips">${['All',...ASTAT].map(s=>`<button class="chip" data-af="${s}" aria-pressed="${S.af===s}">${s}</button>`).join('')}</div><span class="spacer"></span><button class="btn primary" data-act="newapp">New application</button></div>
+  <div class="bar"><div class="chips">${['All',...ASTAT].map(s=>`<button class="chip" data-af="${s}" aria-pressed="${S.af===s}">${s}</button>`).join('')}</div><span class="spacer"></span><a class="btn" href="Partin-Yorkies-Application.pdf" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Blank application (PDF)</a><button class="btn primary" data-act="newapp">New application</button></div>
   ${loading('apps')||(list.length?`<div class="rows">${list.map(a=>{const p=getP(a.puppyId);return `<button class="row" data-app="${esc(a.id)}">
     <span><span class="a">${esc(appName(a))}</span><br><span class="b">${esc([a.city,a.state].filter(Boolean).join(', '))||'No address yet'}</span></span>
     <span class="b">${esc(p?p.name:(a.dogName||'No puppy chosen'))} · ${esc(a.sex)} ${esc(a.type)}<br>Applied ${fmtD(a.date)}</span>
@@ -333,8 +333,9 @@ async function drawDoc(cv,kind,p){
 }
 async function dl(canvas,name){
   const dls=await cuse('downloads');
-  if(!dls){toast('Downloads are not available in this view.');return}
   const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));
+  if(!dls){try{const f=new File([blob],name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}
+    try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Saved '+name)}catch(e){toast('Could not save the file.')}return}
   try{await dls.save({filename:name,data:blob});toast('Saved '+name)}catch(e){if(e&&e.code!=='declined')toast('Could not save the file.')}
 }
 const cuse=n=>{try{return window.claude?Promise.resolve(window.claude.use(n)).catch(()=>null):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
