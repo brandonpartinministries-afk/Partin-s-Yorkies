@@ -1,0 +1,386 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Partin's Yorkies</title>
+<meta name="claude:search" content="Kennel management app for a Yorkshire Terrier breeder. Keep a roster of puppies, track adoption applications with a cost summary, fill in vaccination records and make downloadable certificates of birth. Pink paw-print branding. Similar to a breeder CRM or puppy tracker.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="icon" type="image/png" href="assets/icon-512.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Partin's Yorkies">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&family=Abril+Fatface&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&display=swap">
+<style>
+/* Layout: one centered column. Branded header with paw mark, two tabs (Puppies, Applications), card grid or list, full-page editors with a back link. */
+:root{
+  --bg:#fbf7f7; --surface:#ffffff; --ink:#231f20; --muted:#6c6164; --line:#e8dde0;
+  --rose:#f9bec3; --accent:#a8435a; --on-accent:#ffffff; --rose-soft:#f8e8eb;
+  --label:#dbe5f1; --label-ink:#2b4468;
+  --good:#2b7149; --good-bg:#e3f1e8; --warn:#8a5c0b; --warn-bg:#f8edd2; --bad:#a3303a; --bad-bg:#f8e1e3; --info:#2b4468; --info-bg:#dbe5f1;
+  --f-ui:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-display:"Abril Fatface",Georgia,"Times New Roman",serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1a1617; --surface:#252021; --ink:#f4ecee; --muted:#b4a6aa; --line:#3b3234;
+  --rose:#f9bec3; --accent:#f2a2b1; --on-accent:#231f20; --rose-soft:#352529;
+  --label:#25344b; --label-ink:#bcd0ee;
+  --good:#7cd0a0; --good-bg:#1f3a2b; --warn:#e8bd6a; --warn-bg:#3d3216; --bad:#f09aa1; --bad-bg:#47252a; --info:#bcd0ee; --info-bg:#25344b;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1a1617; --surface:#252021; --ink:#f4ecee; --muted:#b4a6aa; --line:#3b3234;
+  --rose:#f9bec3; --accent:#f2a2b1; --on-accent:#231f20; --rose-soft:#352529;
+  --label:#25344b; --label-ink:#bcd0ee;
+  --good:#7cd0a0; --good-bg:#1f3a2b; --warn:#e8bd6a; --warn-bg:#3d3216; --bad:#f09aa1; --bad-bg:#47252a; --info:#bcd0ee; --info-bg:#25344b;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:16px;line-height:1.45;
+  padding-block:0 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin:0 auto}
+button,input,select,textarea{font:inherit;color:inherit}
+header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:22px 0 14px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand .logo{width:64px;height:76px;flex:none;border-radius:10px;object-fit:cover;background:#1d1d1d}
+.brand h1{font-family:var(--f-display);font-weight:400;font-size:28px;line-height:1.05;margin:0;letter-spacing:.2px}
+.brand small{display:block;color:var(--muted);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+nav.tabs{display:flex;gap:4px;margin-left:auto;background:var(--rose-soft);padding:4px;border-radius:999px}
+nav.tabs button{border:0;background:none;padding:8px 18px;border-radius:999px;font-weight:600;color:var(--muted);cursor:pointer}
+nav.tabs button[aria-current="page"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.summary{display:flex;flex-wrap:wrap;gap:6px 22px;color:var(--muted);font-size:15px;padding:6px 0 18px;border-bottom:1px solid var(--line)}
+.summary b{color:var(--ink);font-variant-numeric:tabular-nums}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:18px 0 14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 13px;font-size:14px;cursor:pointer;color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.spacer{flex:1}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.btn.danger{color:var(--bad)}
+.btn.sm{padding:5px 11px;font-size:14px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.pup{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-width:0}
+.pup:hover{border-color:var(--accent)}
+.pup .nm{font-size:20px;font-weight:700;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.pup .meta{color:var(--muted);font-size:15px}
+.pup .price{font-weight:600;font-variant-numeric:tabular-nums;margin-top:6px}
+.pup .for{font-size:14px;color:var(--label-ink);background:var(--label);padding:3px 9px;border-radius:6px;align-self:flex-start}
+.pill{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 9px;border-radius:999px;white-space:nowrap;background:var(--info-bg);color:var(--info)}
+.pill.good{background:var(--good-bg);color:var(--good)}.pill.warn{background:var(--warn-bg);color:var(--warn)}.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.rows{display:flex;flex-direction:column;gap:8px}
+.row{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 16px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,2fr) auto auto;gap:6px 16px;align-items:center;text-align:left;cursor:pointer;width:100%}
+.row:hover{border-color:var(--accent)}
+.row .a{font-weight:700}.row .b{color:var(--muted);font-size:15px}.row .c{font-variant-numeric:tabular-nums;text-align:right;font-size:15px}
+@media(max-width:640px){.row{grid-template-columns:1fr auto}.row .c{text-align:left}}
+.empty{border:1.5px dashed var(--line);border-radius:12px;padding:40px 20px;text-align:center;color:var(--muted)}
+.empty h2{margin:0 0 6px;color:var(--ink);font-size:20px}
+.empty .btn{margin-top:14px}
+.back{border:0;background:none;color:var(--accent);font-weight:600;cursor:pointer;padding:18px 0 4px}
+.head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:6px 0 14px}
+.head h2{margin:0;font-size:26px}
+.subtabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow-x:auto}
+.subtabs button{border:0;background:none;padding:10px 16px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+.subtabs button[aria-selected="true"]{color:var(--ink);border-color:var(--accent)}
+fieldset{border:0;padding:0;margin:0 0 26px;min-width:0}
+legend{font-size:18px;font-weight:700;padding:0;margin-bottom:12px}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 16px}
+.fg .w2{grid-column:span 2}.fg .full{grid-column:1/-1}
+@media(max-width:520px){.fg .w2{grid-column:auto}}
+label.f{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:13px;font-weight:600;color:var(--label-ink)}
+label.f>span{background:var(--label);padding:3px 9px;border-radius:5px;align-self:flex-start}
+input[type=text],input[type=date],input[type=number],input[type=tel],input[type=email],select,textarea{width:100%;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:16px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+textarea{min-height:84px;resize:vertical}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface);align-self:flex-start}
+.seg label{padding:8px 16px;cursor:pointer;font-size:15px;font-weight:600;color:var(--muted)}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--accent);color:var(--on-accent)}
+.seg label:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:-2px}
+.ref{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px;background:var(--surface)}
+.ref h4{margin:0 0 10px;font-size:15px}
+.office{background:var(--rose-soft);border-radius:12px;padding:16px}
+.cost{width:100%;max-width:440px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.cost td{padding:7px 0;border-bottom:1px solid var(--line)}
+.cost td:last-child{text-align:right;font-weight:600}
+.cost tr.t td{font-weight:800;font-size:18px;border-bottom:2px solid var(--ink)}
+.cost tr.bal td{color:var(--accent);font-weight:800}
+.note{font-size:14px;color:var(--muted)}
+.cert{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff}
+.vax{width:100%;border-collapse:collapse}
+.vax th{text-align:left;font-size:13px;color:var(--muted);padding:6px 8px 6px 0;text-transform:uppercase;letter-spacing:.05em}
+.vax td{padding:8px 8px 8px 0;vertical-align:top;border-top:1px solid var(--line)}
+.vax td small{display:block;color:var(--muted);font-size:13px}
+@media(max-width:640px){.vax,.vax tbody,.vax tr,.vax td{display:block}.vax thead{display:none}.vax tr{padding:10px 0;border-top:1px solid var(--line)}.vax td{border:0;padding:3px 0}}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;position:sticky;bottom:0;background:var(--bg);padding:14px 0;border-top:1px solid var(--line);margin-top:10px;padding-bottom:max(14px,env(safe-area-inset-bottom,0px))}
+.banner{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:10px 14px;margin-top:12px;font-size:15px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;z-index:20}
+@media(prefers-reduced-motion:no-preference){.pup,.row,.btn{transition:border-color .15s}}
+</style>
+
+
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><img class="logo" src="assets/logo.jpg" alt="Partin's Yorkies logo, premier breeder since 2020" width="64" height="76">
+      <div><h1>Partin's Yorkies</h1><small>Xenia, Illinois · Since 2020</small></div></div>
+    <nav class="tabs" aria-label="Sections"><button id="t-puppies">Puppies</button><button id="t-applications">Applications</button></nav>
+  </header>
+  <div id="banner"></div>
+  <main id="app" aria-live="polite"></main>
+</div>
+<div id="toast" hidden></div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+(Number(n)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=v=>{const n=parseFloat(v);return isNaN(n)?0:n};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const parseD=s=>{if(!s)return null;const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fmtD=s=>{const d=parseD(s);return d?d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):''};
+const longD=s=>{const d=parseD(s);return d?d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):''};
+const age=s=>{const d=parseD(s);if(!d)return'';const days=Math.floor((Date.now()-d)/864e5);if(days<0)return'due';if(days<14)return days+' days';if(days<120)return Math.floor(days/7)+' wks';const m=Math.floor(days/30.4);return m<24?m+' mo':Math.floor(m/12)+' yrs'};
+const VAX=[
+ {k:'dhpp',n:'DA2PP or DHPP',s:'Distemper, Adenovirus-2 (Hepatitis), Parvovirus, Parainfluenza'},
+ {k:'dhlpp',n:'DHLPP',s:'Distemper, Hepatitis, Leptospirosis, Parvovirus, Parainfluenza'},
+ {k:'lepto',n:'Leptospirosis'},{k:'rabies',n:'Rabies Canine'},{k:'bord',n:'Bordetella'},
+ {k:'lyme',n:'Lyme Disease'},{k:'corona',n:'Coronavirus'},{k:'flu',n:'Canine Influenza'},{k:'heart',n:'Heartworm'}];
+const DOCS=[['birth','Birth certificate'],['adopt','Adoption certificate'],['memorial','Memorial certificate'],['imm','Immunization record']];
+const PSTAT=['Available','Reserved','Placed','Keeping'];
+const ASTAT=['New','Interview','Approved','Deposit received','Picked up','Declined'];
+const pcls=s=>({Available:'good',Reserved:'warn',Placed:'',Keeping:'',New:'warn',Interview:'warn',Approved:'good','Deposit received':'good','Picked up':'',Declined:'bad'}[s]||'');
+
+/* ---------- data layer ---------- */
+const S={doc:'birth',puppies:[],apps:[],route:{name:'puppies'},pf:'All',af:'All',loaded:{puppies:false,apps:false},db:null,draft:null,tab:'details',confirm:false};
+const mem={puppies:{},apps:{}};
+const col=n=>n==='puppies'?'puppies':'applications';
+function setList(k,docs){S[k==='puppies'?'puppies':'apps']=docs;S.loaded[k]=true;render()}
+function listen(k){
+  const c=S.db.collection(col(k));
+  c.onSnapshot(snap=>{setList(k,snap.docs.map(d=>({...d.data(),id:d.id})))},
+    e=>{S.loaded[k]=true;banner('Could not load saved data ('+(e&&e.code||'error')+'). Changes may not be saved.');render()});
+}
+async function saveDoc(k,id,data){
+  if(!S.db){const kk=k==='puppies'?'puppies':'apps';id=id||('m'+Date.now());mem[kk][id]={...data};setList(kk,Object.entries(mem[kk]).map(([i,d])=>({...d,id:i})));return id}
+  const c=S.db.collection(col(k));const ref=id?c.doc(id):c.doc();
+  await ref.set(data);return ref.id;
+}
+async function delDoc(k,id){
+  if(!S.db){const kk=k==='puppies'?'puppies':'apps';delete mem[kk][id];setList(kk,Object.entries(mem[kk]).map(([i,d])=>({...d,id:i})));return}
+  await S.db.collection(col(k)).doc(id).delete();
+}
+function banner(t){$('#banner').innerHTML=t?`<div class="banner">${esc(t)}</div>`:''}
+let tt;function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,2600)}
+
+/* ---------- models ---------- */
+const newPuppy=()=>({name:'',sex:'Female',type:'Traditional',color:'',dob:'',birthplace:'Xenia, Illinois',dam:'',sire:'',breeder:'Partin',kennel:"Partin's Yorkies",price:'',status:'Available',spayDate:'',insurance:'',countyNo:'',special:'',notes:'',vax:{},litter:'',registry:'',adoptFamily:'',adoptCity:'',adoptDate:'',dod:'',certColor:'pink'});
+const newApp=()=>({status:'New',date:today(),last:'',first:'',mi:'',street:'',apt:'',city:'',state:'IL',zip:'',phone:'',email:'',citizen:'',felony:'',felonyWhy:'',
+  puppyId:'',dogName:'',spay:'No',type:'Traditional',sex:'Female',price:'',delivery:'No',dName:'',dDate:'',dStreet:'',dApt:'',dCity:'',dState:'',dZip:'',dPhone:'',dFee:'',
+  emp:{company:'',phone:'',address:'',supervisor:'',title:'',from:'',to:''},refs:[0,1,2].map(()=>({name:'',rel:'',company:'',phone:'',address:'',email:''})),
+  avail:'',pickup:'',deposit:'',procFee:'25',spayFee:'',c1:false,c2:false,c3:false,c4:false,sig:'',sigDate:'',notes:''});
+const merge=(base,x)=>{const o={...base,...x};for(const k in base){if(base[k]&&typeof base[k]==='object'&&!Array.isArray(base[k]))o[k]={...base[k],...(x&&x[k])}}if(x&&x.refs)o.refs=[0,1,2].map(i=>({...base.refs[i],...(x.refs[i]||{})}));return o};
+const total=a=>num(a.price)+num(a.dFee)+num(a.procFee)+num(a.spayFee);
+const appName=a=>[a.first,a.last].filter(Boolean).join(' ')||'(No name)';
+const getP=id=>S.puppies.find(p=>p.id===id);
+const setPath=(o,path,v)=>{const ks=path.split('.');let t=o;ks.slice(0,-1).forEach(k=>{if(!t[k]||typeof t[k]!=='object')t[k]={};t=t[k]});t[ks.at(-1)]=v};
+
+/* ---------- views ---------- */
+function render(){
+  const r=S.route.name;const top=r==='puppies'||r==='applications';
+  $('#t-puppies').setAttribute('aria-current',(r==='puppies'||r==='puppy')?'page':'false');
+  $('#t-applications').setAttribute('aria-current',(r==='applications'||r==='app')?'page':'false');
+  const a=$('#app');
+  if(r==='puppies')a.innerHTML=puppiesView();
+  else if(r==='applications')a.innerHTML=appsView();
+  else if(r==='puppy')a.innerHTML=puppyEditor();
+  else a.innerHTML=appEditor();
+  if(r==='puppy'&&S.tab==='docs')drawDoc($('#certc'),S.doc,S.draft);
+}
+function loading(k){return !S.loaded[k]?'<div class="empty">Loading…</div>':''}
+function puppiesView(){
+  const P=S.puppies,cnt=s=>P.filter(p=>p.status===s).length;
+  const newApps=S.apps.filter(a=>a.status==='New').length;
+  const list=P.filter(p=>S.pf==='All'||p.status===S.pf).sort((a,b)=>(b.dob||'').localeCompare(a.dob||'')||a.name.localeCompare(b.name));
+  return `<div class="summary"><span><b>${cnt('Available')}</b> available</span><span><b>${cnt('Reserved')}</b> reserved</span><span><b>${cnt('Placed')}</b> placed</span><span><b>${newApps}</b> new application${newApps===1?'':'s'}</span></div>
+  <div class="bar"><div class="chips">${['All',...PSTAT].map(s=>`<button class="chip" data-pf="${s}" aria-pressed="${S.pf===s}">${s}</button>`).join('')}</div><span class="spacer"></span><button class="btn primary" data-act="newpup">Add puppy</button></div>
+  ${loading('puppies')||(list.length?`<div class="grid">${list.map(p=>{
+    const ap=S.apps.find(a=>a.puppyId===p.id&&a.status!=='Declined');
+    return `<button class="pup" data-pup="${esc(p.id)}"><span class="nm"><span>${esc(p.name||'Unnamed')}</span><span class="pill ${pcls(p.status)}">${esc(p.status)}</span></span>
+    <span class="meta">${esc(p.sex)} · ${esc(p.type)}${p.color?' · '+esc(p.color):''}</span>
+    <span class="meta">${p.dob?'Born '+fmtD(p.dob)+' · '+age(p.dob):'Birth date not set'}</span>
+    ${ap&&p.status!=='Available'?`<span class="for">For ${esc(appName(ap))}</span>`:''}
+    <span class="price">${p.price?money(p.price):'No price'}</span></button>`}).join('')}</div>`
+  :`<div class="empty"><h2>${P.length?'No puppies with that status':'No puppies yet'}</h2>${P.length?'Pick another filter above.':'Add each puppy with its birth date, parents and price. You can then fill in its vaccination record and make its certificate of birth.'}${P.length?'':'<br><button class="btn primary" data-act="newpup">Add your first puppy</button>'}</div>`)}`;
+}
+function appsView(){
+  const A=S.apps;
+  const list=A.filter(a=>S.af==='All'||a.status===S.af).sort((x,y)=>(y.date||'').localeCompare(x.date||''));
+  return `<div class="summary"><span><b>${A.length}</b> application${A.length===1?'':'s'}</span><span><b>${A.filter(a=>a.status==='Deposit received').length}</b> awaiting pickup</span><span><b>${money(A.filter(a=>['Deposit received','Picked up'].includes(a.status)).reduce((s,a)=>s+num(a.deposit),0))}</b> in deposits</span></div>
+  <div class="bar"><div class="chips">${['All',...ASTAT].map(s=>`<button class="chip" data-af="${s}" aria-pressed="${S.af===s}">${s}</button>`).join('')}</div><span class="spacer"></span><button class="btn primary" data-act="newapp">New application</button></div>
+  ${loading('apps')||(list.length?`<div class="rows">${list.map(a=>{const p=getP(a.puppyId);return `<button class="row" data-app="${esc(a.id)}">
+    <span><span class="a">${esc(appName(a))}</span><br><span class="b">${esc([a.city,a.state].filter(Boolean).join(', '))||'No address yet'}</span></span>
+    <span class="b">${esc(p?p.name:(a.dogName||'No puppy chosen'))} · ${esc(a.sex)} ${esc(a.type)}<br>Applied ${fmtD(a.date)}</span>
+    <span class="c">${total(a)?money(total(a)-num(a.deposit))+' due':''}</span><span class="pill ${pcls(a.status)}">${esc(a.status)}</span></button>`}).join('')}</div>`
+  :`<div class="empty"><h2>${A.length?'No applications with that status':'No applications yet'}</h2>${A.length?'Pick another filter above.':'Enter each adoption application here to track the applicant, the puppy they want, and what they owe.'}${A.length?'':'<br><button class="btn primary" data-act="newapp">Enter an application</button>'}</div>`)}`;
+}
+const fld=(label,path,o={})=>{const d=S.draft;const v=path.split('.').reduce((x,k)=>x?.[k],d);
+  const t=o.type||'text';
+  const inner=t==='area'?`<textarea data-k="${path}" id="f-${path.replace(/\./g,'-')}">${esc(v)}</textarea>`
+   :t==='select'?`<select data-k="${path}" id="f-${path.replace(/\./g,'-')}">${o.opts.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}</select>`
+   :`<input type="${t}" data-k="${path}" id="f-${path.replace(/\./g,'-')}" value="${esc(v)}"${o.step?` step="${o.step}" inputmode="decimal"`:''}${o.ph?` placeholder="${esc(o.ph)}"`:''}>`;
+  return `<label class="f ${o.cls||''}"><span>${label}</span>${inner}</label>`};
+const yn=(label,path,opts=['Yes','No'])=>{const v=path.split('.').reduce((x,k)=>x?.[k],S.draft);
+  return `<div class="f" style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--label-ink)"><span style="background:var(--label);padding:3px 9px;border-radius:5px;align-self:flex-start">${label}</span><div class="seg" role="radiogroup">${opts.map(o=>`<label><input type="radio" name="r-${path}" data-k="${path}" value="${o}"${v===o?' checked':''}>${o}</label>`).join('')}</div></div>`};
+
+function puppyEditor(){
+  const d=S.draft,isNew=!d.id;
+  const tabs=[['details','Details'],['health','Health record'],['docs','Certificates and forms']];
+  let body='';
+  if(S.tab==='details')body=`<fieldset><legend>Puppy</legend><div class="fg">
+    ${fld('Name','name')}${fld('Status','status',{type:'select',opts:PSTAT})}${yn('Sex','sex',['Female','Male'])}${yn('Type','type',['Traditional','Parti'])}
+    ${fld('Color','color',{ph:'e.g. Blue and tan'})}${fld('Birth date','dob',{type:'date'})}${fld('Price ($)','price',{type:'number',step:'0.01'})}${fld('Born in','birthplace')}</div></fieldset>
+    <fieldset><legend>Parents and kennel</legend><div class="fg">${fld('Dam (mother)','dam')}${fld('Sire (father)','sire')}${fld('Breeder','breeder')}${fld('Kennel','kennel')}</div></fieldset>
+    <fieldset><legend>Notes</legend>${fld('Special meeting / notes','notes',{type:'area',cls:'full'})}</fieldset>`;
+  else if(S.tab==='health')body=`<fieldset><legend>My dog's vaccination and medical record</legend><div class="fg" style="margin-bottom:16px">
+    ${fld('Spay / neuter date','spayDate',{type:'date'})}${fld('Insurance policy #','insurance')}${fld('County animal #','countyNo')}${fld('Special meeting','special')}</div>
+    <table class="vax"><thead><tr><th>Vaccine</th><th colspan="4">Immunization dates</th><th>Veterinarian</th></tr></thead><tbody>${VAX.map(v=>`<tr><td><b>${v.n}</b>${v.s?`<small>${v.s}</small>`:''}</td>
+      ${[1,2,3,4].map(i=>`<td><input type="date" aria-label="${v.n} date ${i}" data-k="vax.${v.k}.d${i}" value="${esc(d.vax?.[v.k]?.['d'+i])}"></td>`).join('')}
+      <td><input type="text" aria-label="${v.n} veterinarian" data-k="vax.${v.k}.vet" value="${esc(d.vax?.[v.k]?.vet)}"></td></tr>`).join('')}</tbody></table>
+    <div style="margin-top:14px">${fld('Notes','vaxNotes',{type:'area',cls:'full'})}</div></fieldset>
+    <button class="btn" data-doc="imm" data-act="todocs">Preview and download record</button>`;
+  else{
+    const dk=S.doc;
+    body=`<div class="chips" style="margin-bottom:14px">${DOCS.map(([k,l])=>`<button type="button" class="chip" data-doc="${k}" aria-pressed="${dk===k}">${l}</button>`).join('')}</div>`
+    +(dk==='birth'?`<div class="fg" style="margin-bottom:14px">${fld('Certificate color','certColor',{type:'select',opts:['pink','light pink','blue','green']})}</div><p class="note">Uses the Details tab: name, sex, color, birth date, birthplace, parents, breeder and kennel.</p>`
+     :dk==='adopt'?`<div class="fg" style="margin-bottom:14px">${fld('Litter number','litter')}${fld('Registry','registry')}${fld('Adoption family name','adoptFamily')}${fld('City, state','adoptCity')}${fld('Date of adoption','adoptDate',{type:'date'})}</div>`
+     :dk==='memorial'?`<div class="fg" style="margin-bottom:14px">${fld('Litter number','litter')}${fld('Date of death','dod',{type:'date'})}</div><p class="note">Name and birth date come from the Details tab.</p>`
+     :`<p class="note">Filled in from the Health record tab. Edit it there and this redraws.</p>`)
+    +`<canvas id="certc" class="cert" role="img" aria-label="Document preview"></canvas>
+    <p><button class="btn primary" data-act="dldoc">Download as image</button></p>`;
+  }
+  return `<button class="back" data-act="back">← All puppies</button>
+  <div class="head"><h2>${esc(d.name||'New puppy')}</h2>${isNew?'':`<span class="pill ${pcls(d.status)}">${esc(d.status)}</span>`}</div>
+  <div class="subtabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${S.tab===k}">${l}</button>`).join('')}</div>
+  <form id="frm" onsubmit="return false">${body}</form>
+  <div class="actions"><button class="btn primary" data-act="savepup">Save puppy</button><button class="btn" data-act="back">Cancel</button>${isNew?'':`<span class="spacer"></span><button class="btn danger" data-act="del">${S.confirm?'Tap again to delete':'Delete'}</button>`}</div>`;
+}
+function costBox(){const a=S.draft,t=total(a),dep=num(a.deposit);
+  return `<table class="cost"><tr><td>Price</td><td>${money(a.price)}</td></tr><tr><td>Delivery fee</td><td>${money(a.dFee)}</td></tr><tr><td>Processing fee</td><td>${money(a.procFee)}</td></tr><tr><td>Spayed / neutered fee</td><td>${money(a.spayFee)}</td></tr>
+  <tr class="t"><td>Total</td><td>${money(t)}</td></tr><tr><td>Deposit received (non-refundable)</td><td>− ${money(dep)}</td></tr><tr class="bal"><td>Balance due at pickup</td><td>${money(t-dep)}</td></tr></table>
+  ${dep&&dep<100?'<p class="note" style="color:var(--bad)">The deposit is below the $100.00 minimum.</p>':''}`}
+function appEditor(){
+  const d=S.draft,isNew=!d.id;
+  const opts=S.puppies.filter(p=>p.status!=='Keeping'&&(p.status!=='Placed'||p.id===d.puppyId));
+  return `<button class="back" data-act="back">← All applications</button>
+  <div class="head"><h2>${isNew?'New application':esc(appName(d))}</h2>${isNew?'':`<span class="pill ${pcls(d.status)}">${esc(d.status)}</span>`}</div>
+  <form id="frm" onsubmit="return false">
+  <fieldset><legend>Applicant</legend><div class="fg">${fld('Last name','last')}${fld('First name','first')}${fld('M.I.','mi')}${fld('Date','date',{type:'date'})}
+    ${fld('Street address','street',{cls:'w2'})}${fld('Apt / unit #','apt')}${fld('City','city')}${fld('State','state')}${fld('Zip code','zip')}${fld('Phone','phone',{type:'tel'})}${fld('Email','email',{type:'email',cls:'w2'})}</div>
+    <div class="fg" style="margin-top:14px">${yn('U.S. citizen?','citizen')}${yn('Ever convicted of a felony?','felony')}${fld('If yes, explain','felonyWhy',{cls:'w2'})}</div></fieldset>
+  <fieldset><legend>Dog</legend><div class="fg">
+    <label class="f w2"><span>Puppy from your roster</span><select data-k="puppyId" id="f-puppyId"><option value="">Not chosen yet</option>${opts.map(p=>`<option value="${esc(p.id)}"${p.id===d.puppyId?' selected':''}>${esc(p.name||'Unnamed')} · ${esc(p.sex)} ${esc(p.type)}${p.price?' · '+money(p.price):''}</option>`).join('')}</select></label>
+    ${fld('Desired dog name','dogName')}${yn('Type','type',['Traditional','Parti'])}${yn('Sex','sex',['Female','Male'])}${fld('Price ($)','price',{type:'number',step:'0.01'})}${yn('Spayed / neutered','spay')}${fld('Fee amount ($)','spayFee',{type:'number',step:'0.01'})}</div></fieldset>
+  <fieldset><legend>Delivery</legend><div class="fg">${yn('Delivery required','delivery')}${fld('Fee amount ($)','dFee',{type:'number',step:'0.01'})}</div>
+    <div class="fg" style="margin-top:12px">${fld('Recipient name','dName',{cls:'w2'})}${fld('Date','dDate',{type:'date'})}${fld('Phone','dPhone',{type:'tel'})}${fld('Street address','dStreet',{cls:'w2'})}${fld('Apt / unit #','dApt')}${fld('City','dCity')}${fld('State','dState')}${fld('Zip code','dZip')}</div></fieldset>
+  <fieldset><legend>Employment</legend><div class="fg">${fld('Company','emp.company')}${fld('Phone','emp.phone',{type:'tel'})}${fld('Address','emp.address')}${fld('Supervisor','emp.supervisor')}${fld('Job title','emp.title')}${fld('From','emp.from',{type:'date'})}${fld('To','emp.to',{type:'date'})}</div></fieldset>
+  <fieldset><legend>References</legend>${d.refs.map((r,i)=>`<div class="ref"><h4>Reference ${i+1}</h4><div class="fg">${fld('Full name',`refs.${i}.name`)}${fld('Relationship',`refs.${i}.rel`)}${fld('Company',`refs.${i}.company`)}${fld('Phone',`refs.${i}.phone`,{type:'tel'})}${fld('Address',`refs.${i}.address`)}${fld('Email',`refs.${i}.email`,{type:'email'})}</div></div>`).join('')}</fieldset>
+  <fieldset><legend>Office use only</legend><div class="office"><div class="fg">${fld('Status','status',{type:'select',opts:ASTAT})}${fld('Date available','avail',{type:'date'})}${fld('Pickup date','pickup',{type:'date'})}${fld('Deposit amount ($)','deposit',{type:'number',step:'0.01'})}${fld('Processing fee ($)','procFee',{type:'number',step:'0.01'})}</div></div>
+    <h3 style="margin:20px 0 6px;font-size:18px">Cost summary</h3><div id="costbox">${costBox()}</div></fieldset>
+  <fieldset><legend>Disclaimer and signature</legend>
+    ${[['c1','I certify that my answers are true and complete to the best of my knowledge.'],['c2','I certify that I was informed to have a non-refundable deposit of no less than $100.00 due at time of application submission.'],['c3','I certify that I was informed of a $25.00 application processing fee.'],['c4','If this application leads to adoption, I understand that false or misleading information in my adoption application or interview may result in loss of adoption.']].map(([k,t])=>`<label style="display:flex;gap:10px;margin-bottom:10px;align-items:flex-start"><input type="checkbox" data-k="${k}"${d[k]?' checked':''} style="margin-top:5px;width:18px;height:18px;flex:none"><span>${t}</span></label>`).join('')}
+    <div class="fg" style="margin-top:12px">${fld('Signature (typed name)','sig',{cls:'w2'})}${fld('Date','sigDate',{type:'date'})}</div>
+    <div style="margin-top:14px">${fld('Notes','notes',{type:'area',cls:'full'})}</div></fieldset></form>
+  <div class="actions"><button class="btn primary" data-act="saveapp">Save application</button><button class="btn" data-act="back">Cancel</button>${isNew?'':`<span class="spacer"></span><button class="btn danger" data-act="del">${S.confirm?'Tap again to delete':'Delete'}</button>`}</div>`;
+}
+
+/* ---------- documents drawn over the kennel's own templates ---------- */
+const TPL={birth:{pink:'assets/birth-pink.jpg','light pink':'assets/birth-lpink.jpg',blue:'assets/birth-blue.jpg',green:'assets/birth-green.jpg'},adopt:'assets/adoption.jpg',memorial:'assets/memorial.jpg',imm:'assets/immunization.jpg'};
+const IM={};const loadImg=src=>IM[src]||(IM[src]=new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('image'));i.src=src}));
+const fontsReady=()=>Promise.all(['600 30px "Cormorant Garamond"','500 20px "Source Sans 3"'].map(f=>document.fonts.load(f))).catch(()=>{});
+const shortD=s=>{const d=parseD(s);return d?(d.getMonth()+1)+'/'+d.getDate()+'/'+String(d.getFullYear()).slice(2):''};
+async function drawDoc(cv,kind,p){
+  await fontsReady();
+  const src=kind==='birth'?TPL.birth[p.certColor]||TPL.birth.pink:TPL[kind];
+  let img;try{img=await loadImg(src)}catch(e){cv.width=800;cv.height=200;const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,800,200);c.fillStyle='#a3303a';c.font='20px sans-serif';c.fillText('The template image could not be loaded.',20,100);return}
+  const W=img.naturalWidth,H=img.naturalHeight,c=cv.getContext('2d');cv.width=W;cv.height=H;c.drawImage(img,0,0);
+  if(kind==='imm'){const s=W/1299;c.fillStyle='#fff';c.fillRect(150*s,78*s,520*s,58*s);c.fillStyle='#161616';c.font='italic 600 '+46*s+'px "Cormorant Garamond", serif';c.textAlign='left';c.fillText('Partin’s Yorkies, Xenia Illinois',157*s,122*s)}
+  c.fillStyle='#161616';c.textBaseline='alphabetic';
+  const put=(t,x,y,w,size,al,fam)=>{t=String(t||'');if(!t)return;let z=size;do{c.font=(fam||'600 ')+z+'px '+(fam?'"Source Sans 3", sans-serif':'"Cormorant Garamond", serif');if(c.measureText(t).width<=w)break;z-=1}while(z>10);c.textAlign=al;c.fillText(t,al==='center'?x:x,y)};
+  const ctr=(t,x1,x2,y,size,dy)=>put(t,(x1+x2)/2,y-dy,x2-x1-16,size,'center');
+  const left=(t,x1,x2,y,size,dy,fam)=>put(t,x1+6,y-dy,x2-x1-12,size,'left',fam);
+  const breed=p.type==='Parti'?'Yorkshire Terrier (Parti)':'Yorkshire Terrier';
+  if(kind==='birth'){const s=W/2576,g=p.certColor==='green',L=(t,a,b,y,z=62)=>ctr(t,a*s,b*s,y*s,z*s,14*s);
+    L(p.name,803,1773,529,74);L(breed,183,719,710);L(p.sex,1020,1556,720);L(p.color,1857,2393,732);
+    L(longD(p.dob),944,1914,978);L(p.birthplace,535,1429,1112);L(p.dam,183,1077,1278);L(p.sire,1499,2394,1280);
+    L(p.breeder,803,1773,g?1428:1461);L(p.kennel,803,1773,g?1558:1590)}
+  else if(kind==='adopt'){const ys=[368,466,567,668,770,870],v=[p.litter,p.name,p.registry,p.adoptFamily,p.adoptCity,longD(p.adoptDate)];
+    v.forEach((t,i)=>ctr(t,405,888,ys[i],34,13))}
+  else if(kind==='memorial'){const ys=[452,553,660,765],v=[p.litter,p.name,longD(p.dob),longD(p.dod)];
+    v.forEach((t,i)=>ctr(t,472,978,ys[i],34,13))}
+  else{const s=W/1299,Z=22*s,F='500 ';
+    left(p.name,219*s,606*s,265*s,Z,6*s,F);left(fmtD(p.spayDate),809*s,1152*s,265*s,Z,6*s,F);
+    left(breed,219*s,606*s,354*s,Z,6*s,F);left(p.insurance,823*s,1150*s,354*s,Z,6*s,F);
+    left(fmtD(p.dob),247*s,612*s,447*s,Z,6*s,F);left(p.countyNo,816*s,1152*s,447*s,Z,6*s,F);left(p.special,313*s,1150*s,538*s,Z,6*s,F);
+    const R=[643,719,796,871,946,1022,1097,1171,1247,1322],X=[486,572,655,739,823];
+    VAX.forEach((v,i)=>{const d=p.vax?.[v.k]||{},mid=(R[i]+R[i+1])/2+6;
+      for(let j=0;j<4;j++)put(shortD(d['d'+(j+1)]),(X[j]+X[j+1])/2*s,mid*s,(X[j+1]-X[j]-6)*s,18*s,'center','500 ');
+      put(d.vet,830*s,mid*s,320*s,19*s,'left','500 ')});
+    if(p.vaxNotes){c.font='500 '+20*s+'px "Source Sans 3", sans-serif';c.textAlign='left';const ws=String(p.vaxNotes).split(/\s+/);let l='',y=1428*s;ws.forEach(w=>{const n=l?l+' '+w:w;if(c.measureText(n).width>900*s&&l){c.fillText(l,225*s,y);y+=40*s;l=w}else l=n});c.fillText(l,225*s,y)}}
+}
+async function dl(canvas,name){
+  const dls=await cuse('downloads');
+  if(!dls){toast('Downloads are not available in this view.');return}
+  const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));
+  try{await dls.save({filename:name,data:blob});toast('Saved '+name)}catch(e){if(e&&e.code!=='declined')toast('Could not save the file.')}
+}
+const cuse=n=>{try{return window.claude?Promise.resolve(window.claude.use(n)).catch(()=>null):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
+const slug=s=>(s||'puppy').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')||'puppy';
+
+/* ---------- events ---------- */
+function prefillAdopt(){const d=S.draft,a=S.apps.find(x=>x.puppyId===d.id&&x.status!=='Declined');if(!a)return;
+  if(!d.adoptFamily)d.adoptFamily=a.last||'';if(!d.adoptCity)d.adoptCity=[a.city,a.state].filter(Boolean).join(', ');if(!d.adoptDate)d.adoptDate=a.pickup||''}
+function go(name,extra={}){S.route={name,...extra};S.confirm=false;if(name==='puppies'||name==='applications')try{history.replaceState(null,'','#'+name)}catch(e){};render();window.scrollTo(0,0)}
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.id==='t-puppies')return go('puppies');if(t.id==='t-applications')return go('applications');
+  if(t.dataset.pf){S.pf=t.dataset.pf;return render()}if(t.dataset.af){S.af=t.dataset.af;return render()}
+  if(t.dataset.tab){S.tab=t.dataset.tab;S.confirm=false;return render()}
+  if(t.dataset.doc){S.doc=t.dataset.doc;S.tab='docs';if(S.doc==='adopt')prefillAdopt();return render()}
+  if(t.dataset.pup){const p=getP(t.dataset.pup);S.draft=merge(newPuppy(),p);S.draft.id=p.id;S.tab='details';return go('puppy')}
+  if(t.dataset.app){const a=S.apps.find(x=>x.id===t.dataset.app);S.draft=merge(newApp(),a);S.draft.id=a.id;return go('app')}
+  const a=t.dataset.act;if(!a)return;
+  if(a==='newpup'){S.draft=newPuppy();S.tab='details';go('puppy')}
+  else if(a==='newapp'){S.draft=newApp();go('app')}
+  else if(a==='back')go(S.route.name==='puppy'?'puppies':'applications');
+  else if(a==='savepup'){const d={...S.draft};if(!d.name.trim()){toast('Enter a name for the puppy.');S.tab='details';render();return}
+    const id=d.id;delete d.id;try{await saveDoc('puppies',id,d);toast('Puppy saved');go('puppies')}catch(err){toast('Could not save ('+(err&&err.code||'error')+').')}}
+  else if(a==='saveapp'){const d={...S.draft};if(!d.last.trim()&&!d.first.trim()){toast('Enter the applicant’s name.');return}
+    const id=d.id;delete d.id;try{await saveDoc('applications',id,d);toast('Application saved');go('applications')}catch(err){toast('Could not save ('+(err&&err.code||'error')+').')}}
+  else if(a==='del'){if(!S.confirm){S.confirm=true;render();return}const k=S.route.name==='puppy'?'puppies':'applications';
+    try{await delDoc(k,S.draft.id);toast('Deleted');go(k)}catch(err){toast('Could not delete.')}}
+  else if(a==='dldoc'){await drawDoc($('#certc'),S.doc,S.draft);dl($('#certc'),({birth:'Birth-Certificate',adopt:'Adoption-Certificate',memorial:'Memorial-Certificate',imm:'Immunization-Record'}[S.doc])+'-'+slug(S.draft.name)+'.png')}
+});
+function onField(e){
+  const el=e.target;const k=el.dataset&&el.dataset.k;if(!k||!S.draft)return;
+  if(el.type==='radio'&&!el.checked)return;
+  const v=el.type==='checkbox'?el.checked:el.value;
+  setPath(S.draft,k,v);
+  if(S.route.name==='puppy'&&S.tab==='docs'){cancelAnimationFrame(S.raf);S.raf=requestAnimationFrame(()=>drawDoc($('#certc'),S.doc,S.draft))}
+  if(S.route.name==='app'){
+    if(k==='puppyId'&&e.type==='change'){const p=getP(v);if(p){Object.assign(S.draft,{dogName:p.name||'',sex:p.sex,type:p.type,price:p.price||''});render()}}
+    else if(['price','dFee','procFee','spayFee','deposit'].includes(k)){const b=$('#costbox');if(b)b.innerHTML=costBox()}
+  }
+}
+document.addEventListener('input',onField);document.addEventListener('change',onField);
+
+/* ---------- boot ---------- */
+const h=location.hash.slice(1);if(h==='applications')S.route={name:'applications'};
+window.addEventListener('hashchange',()=>{const n=location.hash.slice(1);if(n==='puppies'||n==='applications')go(n)});
+render();
+(async()=>{
+  const db=await cuse('db');
+  if(!db){S.loaded.puppies=S.loaded.apps=true;banner('Saving is not available in this view. Entries last only until you close the page.');render();return}
+  S.db=db;listen('puppies');listen('apps');
+  setTimeout(()=>{if(!S.loaded.puppies||!S.loaded.apps){S.loaded.puppies=S.loaded.apps=true;banner('Loading is taking longer than expected.');render()}},10000);
+})();
+})();
+</script>
+
+</body></html>
